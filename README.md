@@ -1,15 +1,36 @@
-# DevOps Capstone Template
+# Customer Accounts Microservice — DevOps Capstone Project
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![CI Build](https://github.com/MarwanShams/devops-capstone-project/actions/workflows/ci-build.yaml/badge.svg?branch=main)](https://github.com/MarwanShams/devops-capstone-project/actions/workflows/ci-build.yaml)
 [![Python 3.9](https://img.shields.io/badge/Python-3.9-green.svg)](https://shields.io/)
 
-This repository contains the starter code for the project in [**IBM-CD0285EN-SkillsNetwork DevOps Capstone Project**](https://www.coursera.org/learn/devops-capstone-project?specialization=devops-and-software-engineering) which is part of the [**IBM DevOps and Software Engineering Professional Certificate**](https://www.coursera.org/professional-certificates/devops-and-software-engineering)
+This project extends the official IBM starter code for [**IBM-CD0285EN-SkillsNetwork DevOps Capstone Project**](https://www.coursera.org/learn/devops-capstone-project?specialization=devops-and-software-engineering) which is part of the [**IBM DevOps and Software Engineering Professional Certificate**](https://www.coursera.org/professional-certificates/devops-and-software-engineering)
 
-## Usage
+## Project overview
 
-You should use this template to start your DevOps Capstone project. It contains all of the code that you will need to get started.
+This Flask microservice manages customer accounts using REST endpoints. It
+uses the IBM starter's data model, with automated route tests, GitHub Actions,
+Talisman security headers, CORS, a Docker image, Kubernetes manifests and a
+Tekton delivery pipeline.
 
-Do Not fork this code! It is meant to be used by pressing the  <span style=color:white;background:green>**Use this Template**</span> button in GitHub. This will copy the code to your own repository with no connection back to the original repository like a fork would. This is what you want.
+| Method | Endpoint | Result |
+|---|---|---|
+| GET | / | API metadata |
+| GET | /health | Health status |
+| POST | /accounts | 201 Created |
+| GET | /accounts | 200 OK; optional name filter |
+| GET | /accounts/{id} | 200 OK or 404 |
+| PUT | /accounts/{id} | 200 OK or 404 |
+| DELETE | /accounts/{id} | 204 No Content |
+
+The application uses PostgreSQL in the course environment. Automated unit
+tests may use a separate disposable SQLite database. Never run the supplied
+tests against real customer data; the tests clear their test table.
+
+HTTPS is required by default. Only set FORCE_HTTPS=false inside a local
+isolated course lab, not on an Internet-facing service. The lab CORS policy
+does not provide authentication or authorization. For a real deployment,
+review all security settings and upgrade the legacy lab dependencies.
 
 ## Development Environment
 
@@ -90,9 +111,25 @@ The Account model contains the following fields:
 | phone_number | String(32) | True |
 | date_joined | Date | False |
 
-## Your Task
+## Implemented functionality
 
-Complete this microservice by implementing REST API's for `READ`, `UPDATE`, `DELETE`, and `LIST` while maintaining **95%** code coverage. In true **Test Driven Development** fashion, first write tests for the code you "wish you had", and then write the code to make them pass.
+The READ, UPDATE, DELETE and LIST endpoints extend the original CREATE
+endpoint. The tests exercise successful requests, missing records, malformed
+payloads, validation, security headers and cross-origin responses.
+
+## Verification
+
+Run from the project directory, using a **disposable** test database:
+
+```bash
+DATABASE_URI=sqlite:///:memory: FORCE_HTTPS=false nosetests
+flake8 . --count --max-complexity=10 --max-line-length=127 --statistics
+```
+
+The CI badge shows the actual GitHub Actions status; it only becomes passing
+after a successful workflow run. The Docker and Tekton configurations are
+intended for the dedicated Skills Network lab and require its registry,
+namespace, installed tasks and database resources.
 
 ## Local Kubernetes Development
 

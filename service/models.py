@@ -115,23 +115,37 @@ class Account(db.Model, PersistentBase):
         Args:
             data (dict): A dictionary containing the resource data
         """
+        if not isinstance(data, dict):
+            raise DataValidationError("Invalid Account: expected a JSON object")
+
+        # Validate all fields before mutating an existing persistent account.
         try:
-            self.name = data["name"]
-            self.email = data["email"]
-            self.address = data["address"]
-            self.phone_number = data.get("phone_number")
-            date_joined = data.get("date_joined")
-            if date_joined:
-                self.date_joined = date.fromisoformat(date_joined)
-            else:
-                self.date_joined = date.today()
+            name = data["name"]
+            email = data["email"]
+            address = data["address"]
         except KeyError as error:
             raise DataValidationError("Invalid Account: missing " + error.args[0]) from error
-        except TypeError as error:
-            raise DataValidationError(
-                "Invalid Account: body of request contained "
-                "bad or no data - " + error.args[0]
-            ) from error
+
+        for key, value, limit in (
+            ("name", name, 64), ("email", email, 64), ("address", address, 256),
+        ):
+            if not isinstance(value, str) or not value.strip() or len(value) > limit:
+                raise DataValidationError(f"Invalid Account: invalid {key}")
+        phone_number = data.get("phone_number")
+        if phone_number is not None and (
+            not isinstance(phone_number, str) or len(phone_number) > 32
+        ):
+            raise DataValidationError("Invalid Account: invalid phone_number")
+        try:
+            joined = date.fromisoformat(data["date_joined"]) if data.get("date_joined") else date.today()
+        except (ValueError, TypeError) as error:
+            raise DataValidationError("Invalid Account: invalid date_joined") from error
+
+        self.name = name
+        self.email = email
+        self.address = address
+        self.phone_number = phone_number
+        self.date_joined = joined
         return self
 
     @classmethod

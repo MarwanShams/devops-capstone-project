@@ -79,7 +79,7 @@ def internal_server_error(error):
         jsonify(
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             error="Internal Server Error",
-            message=message,
+            message="An internal error occurred",
         ),
         status.HTTP_500_INTERNAL_SERVER_ERROR,
     )

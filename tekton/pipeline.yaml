@@ -15,6 +15,9 @@ spec:
     - name: repo-url
     - name: branch
       default: main
+    - name: app-name
+      default: accounts
+    - name: build-image
   tasks:
     - name: init
       workspaces:
@@ -36,3 +39,53 @@ spec:
         value: $(params.branch)
       runAfter:
         - init
+
+    - name: lint
+      taskRef:
+        name: flake8
+      workspaces:
+        - name: source
+          workspace: pipeline-workspace
+      params:
+        - name: image
+          value: python:3.9-slim
+        - name: args
+          value: ["--count", "--max-line-length=127", "--statistics", "service"]
+      runAfter:
+        - clone
+
+    - name: tests
+      taskRef:
+        name: nose
+      workspaces:
+        - name: source
+          workspace: pipeline-workspace
+      runAfter:
+        - clone
+
+    - name: build
+      taskRef:
+        name: buildah
+        kind: ClusterTask
+      params:
+        - name: IMAGE
+          value: $(params.build-image)
+      workspaces:
+        - name: source
+          workspace: pipeline-workspace
+      runAfter:
+        - lint
+        - tests
+
+    - name: deploy
+      taskRef:
+        name: openshift-client
+        kind: ClusterTask
+      params:
+        - name: SCRIPT
+          value: |
+            oc set image deployment/$(params.app-name) accounts=$(params.build-image)
+            oc rollout restart deployment/$(params.app-name)
+            oc rollout status deployment/$(params.app-name) --timeout=180s
+      runAfter:
+        - build

@@ -175,3 +175,17 @@ class TestAccount(unittest.TestCase):
         """It should not Deserialize an account with a TypeError"""
         account = Account()
         self.assertRaises(DataValidationError, account.deserialize, [])
+
+    def test_field_validation(self):
+        """Reject invalid field types and lengths before mutating the model."""
+        account = AccountFactory()
+        payload = account.serialize()
+        for key, value in (
+            ("name", ""), ("email", "x" * 65), ("address", None), ("phone_number", 123),
+        ):
+            with self.subTest(field=key):
+                invalid = dict(payload)
+                invalid[key] = value
+                self.assertRaises(DataValidationError, account.deserialize, invalid)
+        self.assertEqual(account.serialize(), payload)
+        self.assertIn(account.name, repr(account))

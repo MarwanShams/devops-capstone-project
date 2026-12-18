@@ -50,3 +50,28 @@ spec:
           rm -rf "${WORKSPACE_SOURCE_PATH}"/..?*
         fi
 
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose
+spec:
+  description: Run the account service unit tests on an isolated database.
+  workspaces:
+    - name: source
+  steps:
+    - name: nosetests
+      image: python:3.9-slim
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: DATABASE_URI
+          value: "sqlite:///:memory:"
+        - name: FORCE_HTTPS
+          value: "false"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        python -m pip install --upgrade pip wheel
+        pip install -r requirements.txt
+        nosetests --with-spec --spec-color --with-coverage --cover-package=service --cover-erase --cover-min-percentage=95

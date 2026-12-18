@@ -110,3 +110,7 @@ ENV/
 
 # Rope project settings
 .ropeproject
+
+# Course evidence (may contain logs; keep out of public Git history)
+evidence/
+*.failed
